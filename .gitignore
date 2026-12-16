@@ -1,0 +1,8 @@
+# Local configuration and generated credentials
+.env
+.env.*
+!.env.example
+/secrets/
+
+# Local persistent data
+/data/
