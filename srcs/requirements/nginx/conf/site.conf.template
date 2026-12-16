@@ -1,0 +1,37 @@
+server {
+    listen 443 ssl;
+    server_name __DOMAIN_NAME__;
+
+    ssl_certificate /etc/nginx/tls/site.crt;
+    ssl_certificate_key /etc/nginx/tls/site.key;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    root /var/www/html;
+    index index.php;
+    client_max_body_size 8m;
+
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    set $php_backend wordpress:9000;
+
+    location / {
+        try_files $uri $uri/ /index.php?$args;
+    }
+
+    location ~ (^|/)\. {
+        deny all;
+    }
+
+    location = /wp-config.php {
+        deny all;
+    }
+
+    location ~* ^/wp-content/uploads/.*\.php$ {
+        deny all;
+    }
+
+    location ~ \.php$ {
+        try_files $uri =404;
+        include fastcgi.conf;
+        fastcgi_pass $php_backend;
+    }
+}
